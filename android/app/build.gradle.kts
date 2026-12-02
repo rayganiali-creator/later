@@ -44,7 +44,9 @@ android {
     defaultConfig {
         applicationId = "app.baadan.later"
         minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        // Myket/Bazaar refuse new uploads with targetSdk below 34. Pin a
+        // floor so a Flutter SDK change can never drop under the stores minimum.
+        targetSdk = maxOf(flutter.targetSdkVersion, 34)
         // versionCode / versionName come from pubspec.yaml (`version: x.y.z+n`).
         versionCode = flutter.versionCode
         versionName = flutter.versionName
