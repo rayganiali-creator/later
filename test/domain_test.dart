@@ -155,6 +155,12 @@ void main() {
       expect(isStale(exactly, t0, 30), isTrue);
       final almost = item('a', created: t0.subtract(const Duration(days: 29)));
       expect(isStale(almost, t0, 30), isFalse);
+      final repeating = item('r',
+          created: t0.subtract(const Duration(days: 90)),
+          due: t0.subtract(const Duration(days: 20)),
+          repeat: RepeatRule.daily);
+      expect(isStale(repeating, t0, 30), isFalse,
+          reason: 'a repeating task is not a backlog item');
     });
   });
 
