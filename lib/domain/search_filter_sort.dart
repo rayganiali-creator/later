@@ -111,8 +111,12 @@ bool isDueThisWeek(LaterItem i, DateTime now, int weekStart) {
 /// "بعداً، نه هیچ‌وقت".
 bool isStale(LaterItem i, DateTime now, int staleDays) {
   if (!i.isActive) return false;
+  // A repeating task is never a backlog item: every round starts fresh once
+  // it is done, so a daily reminder must not show "waiting N days" (or be
+  // offered in the stale review) only because it was created long ago.
+  if (i.repeat != RepeatRule.none) return false;
   final due = i.dueAt;
-  if (due != null && i.repeat == RepeatRule.none && !isOverdue(i, now)) {
+  if (due != null && !isOverdue(i, now)) {
     return false; // scheduled in the future
   }
   final anchor = i.lastKeptAt ?? i.createdAt;

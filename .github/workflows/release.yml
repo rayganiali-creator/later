@@ -94,6 +94,15 @@ jobs:
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/apksigner" verify --print-certs "$APK" | head -5
           "$BT/aapt2" dump badging "$APK" | grep -E "package:|uses-permission" || true
+
+          # Myket/Bazaar refuse uploads whose targetSdk is below 34.
+          for F in build/app/outputs/flutter-apk/app-store-release.apk build/app/outputs/flutter-apk/app-myket-release.apk; do
+            T=$("$BT/aapt2" dump badging "$F" | grep -o "targetSdkVersion:'[0-9]*'" | grep -o "[0-9]*" | head -1)
+            echo "$F targetSdk=$T"
+            if [ -z "$T" ] || [ "$T" -lt 34 ]; then
+              echo "::error::$F has targetSdk $T (Myket/Bazaar require >= 34)"; exit 1
+            fi
+          done
           if "$BT/aapt2" dump permissions "$APK" | grep -q "android.permission.INTERNET"; then
             echo "::error::INTERNET permission found in the store build"; exit 1
           fi
